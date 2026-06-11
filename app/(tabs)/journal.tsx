@@ -1,5 +1,7 @@
 import { supabase } from '@/lib/supabase';
-import { useCallback, useEffect, useState } from 'react';
+import { useFocusEffect } from '@react-navigation/native';
+import { router } from 'expo-router';
+import { useCallback, useState } from 'react';
 import {
     ActivityIndicator,
     Pressable,
@@ -63,9 +65,11 @@ export default function Journal() {
     setChargement(false);
   }, []);
 
-  useEffect(() => {
-    charger();
-  }, [charger]);
+  useFocusEffect(
+    useCallback(() => {
+      charger();
+    }, [charger])
+  );
 
   function nomEnfant(id: string | null): string | null {
     if (!id) return null;
@@ -76,6 +80,10 @@ export default function Journal() {
   return (
     <View style={styles.page}>
       <Text style={styles.titre}>Journal des événements</Text>
+
+      <Pressable style={styles.boutonAjout} onPress={() => router.push('/nouvel-evenement')}>
+        <Text style={styles.boutonAjoutTexte}>+ Nouvel événement</Text>
+      </Pressable>
 
       {chargement ? (
         <View style={styles.centre}>
@@ -94,7 +102,7 @@ export default function Journal() {
         <View style={styles.centre}>
           <Text style={styles.messageVide}>Aucun événement enregistré pour le moment.</Text>
           <Text style={styles.messageVideSecondaire}>
-            Vous pourrez en ajouter depuis l'application web.
+            Appuyez sur « + Nouvel événement » pour en ajouter un.
           </Text>
         </View>
       ) : (
@@ -112,12 +120,10 @@ export default function Journal() {
                     </Text>
                   </View>
                 </View>
-
                 <Text style={styles.meta}>
                   {dateHeure(ev)} · {ev.categorie}
                   {enfant ? ` · ${enfant}` : ''}
                 </Text>
-
                 {ev.description_factuelle ? (
                   <Text style={styles.description}>{ev.description_factuelle}</Text>
                 ) : null}
@@ -132,7 +138,9 @@ export default function Journal() {
 
 const styles = StyleSheet.create({
   page: { flex: 1, backgroundColor: '#F8F6F1', paddingTop: 60, paddingHorizontal: 20 },
-  titre: { fontSize: 24, fontWeight: '700', color: '#15233F', marginBottom: 16 },
+  titre: { fontSize: 24, fontWeight: '700', color: '#15233F', marginBottom: 12 },
+  boutonAjout: { backgroundColor: '#15233F', borderRadius: 10, paddingVertical: 12, alignItems: 'center', marginBottom: 16 },
+  boutonAjoutTexte: { color: '#ffffff', fontSize: 15, fontWeight: '600' },
   centre: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 24, gap: 14 },
   liste: { gap: 12, paddingBottom: 24 },
   carte: {
